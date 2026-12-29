@@ -7,43 +7,32 @@ if [ -f /usr/libexec/helper-scripts/pre.bsh ]; then
    source /usr/libexec/helper-scripts/pre.bsh
 fi
 
-set -e
+set -o errexit
+set -o nounset
+set -o pipefail
+set -o errtrace
+shopt -s inherit_errexit
+shopt -s shift_verbose
+export LC_ALL=C
 
 true "
 #####################################################################
-## INFO: BEGIN: $DPKG_MAINTSCRIPT_PACKAGE $DPKG_MAINTSCRIPT_NAME $@
+## INFO: BEGIN: ${DPKG_MAINTSCRIPT_PACKAGE:-} ${DPKG_MAINTSCRIPT_NAME:-} $*
 #####################################################################
 "
 
-## https://api.travis-ci.org/v3/job/669906596/log.txt
-# Setting up kicksecure-network-conf (3:4.0-1) ...
-# Adding 'diversion of /etc/resolv.conf to /etc/resolv.conf.kicksecure-orig by kicksecure-network-conf'
-# dpkg-divert: error: unable to remove copied source file '/etc/resolv.conf': Device or resource busy
-# dpkg: error processing package kicksecure-network-conf (--configure):
-#  installed kicksecure-network-conf package post-installation script subprocess returned error exit status 2
-
-## config-package-dev displace of /etc/resolv.conf broken on Travis CI.
-## Therefore disabling errexit and ERR trap.
-## https://api.travis-ci.org/v3/job/662802873/log.txt
-## Adding 'diversion of /etc/resolv.conf to /etc/resolv.conf.kicksecure-orig by kicksecure-network-conf'
-## dpkg-divert: error: unable to remove copied source file '/etc/resolv.conf': Device or resource busy
-set +e
-trap "" ERR
-
-## Debugging.
-ls -la /etc/resolv.conf || true
-mount | grep /etc/resolv.conf || true
-cat /etc/resolv.conf || true
-
 true "INFO: debhelper beginning here."
 
+## debhelper-generated snippets reference unset positional args.
+set +o nounset
 #DEBHELPER#
+set -o nounset
 
 true "INFO: Done with debhelper."
 
 true "
 #####################################################################
-## INFO: END  : $DPKG_MAINTSCRIPT_PACKAGE $DPKG_MAINTSCRIPT_NAME $@
+## INFO: END  : ${DPKG_MAINTSCRIPT_PACKAGE:-} ${DPKG_MAINTSCRIPT_NAME:-} $*
 #####################################################################
 "
 
